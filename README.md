@@ -4,7 +4,7 @@ How to turn a model with several textures into a model with one picture, by hand
 
 Written for Blender 4.5 LTS. Every step was tested on Kiki, and she looked the same before and after.
 
-There are three ways to do this:
+There are three ways to do this. To put the result in FFXIV, go to [Use it in FFXIV](#use-it-in-ffxiv).
 
 | | You need | Opens | Gives you |
 |---|---|---|---|
@@ -151,6 +151,7 @@ Kiki should look the same as when you started, now with one material and one pic
 1. Save your work with **File > Save As**.
 2. Go to **File > Export > FBX**.
 3. In the export options, open **Armature** and turn off **Add Leaf Bones**. Otherwise Blender adds extra bones.
+4. If the model is for FFXIV, first give it a name that ends in `0.0`, such as `Kiki Part 0.0`. TexTools skips it otherwise.
 
 ---
 
@@ -200,7 +201,10 @@ It bakes color only. Blender 5 cannot open `.dae` files, so open the `.fbx` ther
 A `.dae` is a text file. It lists the shape, the bones, which texture each part uses, and the UVs: the numbers that say which spot of the texture goes on which corner of the model. The exe changes the UVs and textures, and leaves the rest alone.
 
 1. **Read the model.** It finds every material and the texture or plain color behind it. If a texture file is missing, it stops and names the file.
-2. **Divide the picture into a grid.** Every material gets one square. Kiki has four materials, so her picture is a 2 x 2 grid.
+2. **Divide the picture into a grid.** Every material gets one square. Kiki has four materials, so her picture is a 2 x 2 grid:
+
+   ![picture from the exe](images/kiki-exe-picture.png)
+
 3. **Copy each texture into its square.** Textures are scaled to fit. If a model repeats a texture, the repeats are drawn too. Each square gets an 8 pixel border, so colors from one square do not leak into the next.
 4. **Move the UVs.** Each UV is shrunk and shifted so it points at the same spot as before, now inside its square.
 5. **Write the new `.dae`.** All materials are replaced by one that uses the new picture. The original files are not changed.
@@ -246,29 +250,150 @@ To check that it works with your Blender version, run `blender -b --python-exit-
 
 ## Use it in FFXIV
 
-The baked `.fbx` is not a finished mod. It still has the size and bones of its own game. This is how to turn it into a full body mod on the Toad Suit, with TexTools, Blender and Penumbra. You only need the Toad Suit (body). The Toad Head is not needed.
+This turns the baked model into a full body mod on the Toad Suit. You need TexTools, Blender 4.5 and Penumbra. You only need the Toad Suit (body), not the Toad Head.
 
-1. **Export the Toad Suit** from TexTools as FBX, for the race you want. Lalafell is `c1101`.
-2. **Open it in Blender** together with your baked `.fbx`.
-3. **Fit your model to the suit.** Scale it, then move the arms and legs until the shoulders, elbows, hips and knees sit on the FFXIV bones. The feet go on the floor.
-4. **Swap the bones.** Remove the old bones and weights. Weight the model to the FFXIV bones, for example the head to `j_kao`, the upper arm to `j_ude_a_l` and the hips to `j_kosi`. A point can follow 4 bones at most.
-5. **Name the mesh** so it ends in `0.0`, for example `Kiki Part 0.0`. TexTools skips meshes without that number.
-6. **Export as FBX** and import it over the Toad Suit in TexTools.
-7. **Set up the material.** The Toad Suit has no color texture of its own, so load the TexTools preset `character > Default Monster - Diffuse + Mask`. Then set these textures:
+The numbers below are for Kiki on a Lalafell, starting from the `.fbx` the exe made. The Blender steps were tested with those numbers and TexTools accepted the result. For another model or race the numbers change, but the steps stay the same.
 
-| Texture | File |
+![result](images/kiki-ffxiv-6-result.png)
+
+Left: Lalafell. Right: Miqo'te, where the tail uses the real tail bones.
+
+### A. Get the Toad Suit
+
+1. In TexTools, search for **Toad Suit** and open its model. Pick the Lalafell race (`c1101`). Female Lalafell use the same model.
+2. Export it as FBX.
+
+### B. Make Kiki the right size
+
+1. In a new Blender scene, delete everything. Then use **File > Import > FBX** twice: once for the suit and once for `<model>_baked.fbx`.
+2. Click **Kiki's** bones, not the suit's. Press `S`, type `0.0215` and press `Enter`.
+
+The size is right when the distance from her hips to her neck is the same as on the suit. Her legs are still too short and her arms still point sideways:
+
+![size](images/kiki-ffxiv-1-size.png)
+
+### C. Move her arms and legs onto the FFXIV bones
+
+Do not move the suit or its bones. The game has fixed bones, so your model has to fit them.
+
+1. Keep Kiki's bones selected and press `Ctrl+Tab` for Pose Mode. Press `Numpad 1` for the front view.
+2. In the bar above the 3D view, set the pivot point to **Individual Origins**.
+3. Click each bone and type these keys. Left and right are Kiki's own.
+
+| Bone | Keys | Why |
+|---|---|---|
+| `Lfoot1` and `Rfoot1` together | `S` `Z` `2.7` | longer legs |
+| `Lfoot1` | `G` `X` `0.024` | left hip outward |
+| `Rfoot1` | `G` `X` `-0.024` | right hip outward |
+| `Larm1` | `R` `Y` `45` | left arm down |
+| `Rarm1` | `R` `Y` `-45` | right arm down |
+| `Larm1` and `Rarm1` together | `S` `1.15` | longer arms |
+| `head` | `S` `0.85` | smaller head |
+
+4. Press `Ctrl+Tab` to go back to Object Mode. Press `G` `Z` `0.242` to put her feet on the floor.
+
+Her shoulders, elbows, hips and knees should now sit on the suit's bones. A few centimetres off is fine:
+
+![fitted](images/kiki-ffxiv-2-fitted.png)
+
+### D. Remove her old bones
+
+1. Click Kiki herself. In the **Modifiers** tab (blue wrench), open the menu of the **Armature** modifier and choose **Apply**. This keeps the new pose.
+2. Press `Alt+P` and choose **Clear Parent and Keep Transformation**.
+3. Press `Ctrl+A` and choose **All Transforms**.
+4. Click her old bones and delete them.
+
+### E. Rename the vertex groups to FFXIV bones
+
+A vertex group says which points follow which bone. The game finds bones by name, so renaming the groups is enough. You do not have to paint weights.
+
+1. Click Kiki and open the **Data** tab (green triangle), then **Vertex Groups**.
+2. Double-click each name and change it:
+
+| Old name | New name |
 |---|---|
-| Diffuse | `<model>_atlas.png` |
-| Normal | `<model>_normal.png` |
-| Mask | `<model>_mask.png` |
-| Index | `<model>_index.png` |
+| `head` | `j_kao` |
+| `chest` | `j_sebo_c` |
+| `base` | `j_sebo_a` |
+| `waist` | `j_kosi` |
+| `Larm1`, `Larm2` | `j_ude_a_l`, `j_ude_b_l` |
+| `Rarm1`, `Rarm2` | `j_ude_a_r`, `j_ude_b_r` |
+| `Lfoot1`, `Lfoot2` | `j_asi_a_l`, `j_asi_c_l` |
+| `Rfoot1`, `Rfoot2` | `j_asi_a_r`, `j_asi_c_r` |
 
-8. **Make color row 1 of the material white**, or it tints your picture.
-9. **Hide the head.** In Penumbra, open the mod and go to **Meta Manipulations**. Add an EQP entry for set `6089`, slot Body, and turn off everything except the first box and the gorget box (the entry is `129`). The game then hides the whole head.
+3. Lalafell have no tail bones, so the tail has to follow the hips. Press `Tab` for Edit Mode and `Alt+A` to select nothing. Click `tail1` and press **Select**, then click `tail2` and press **Select**.
+4. Click `j_kosi`, set **Weight** to `1` and press **Assign**. Press `Tab` again.
+5. Remove the groups `tail1` and `tail2` with the **-** button.
 
-Tails only move on races that have one. Weight the tail to `n_sippo_a` up to `n_sippo_e` for Miqo'te. Lalafell do not have those bones, so there the tail follows `j_kosi` and stays stiff.
+Before and after:
 
-If bones are missing or huge after exporting with the TexTools command line (`ConsoleTools.exe`), your Windows uses a decimal comma. Use the normal TexTools window instead, and delete the broken files from the `Skeletons` folder.
+![vertex groups](images/kiki-ffxiv-3-vertex-groups.png)
+
+### F. Attach her to the FFXIV bones
+
+1. Delete the three parts of the Toad Suit. Keep its bones.
+2. Click Kiki, hold `Shift` and click the FFXIV bones. Press `Ctrl+P` and choose **Armature Deform**. Do not choose "With Automatic Weights", that would replace the groups you just made.
+3. Test it: click the bones, go to Pose Mode and rotate an arm. Undo it with `Ctrl+Z` before you go on.
+
+![pose test](images/kiki-ffxiv-5-pose-test.png)
+
+### G. Name and export
+
+1. Click Kiki, press `F2` and name her `Kiki Part 0.0`. The name has to end in numbers like that, or TexTools skips her.
+
+![mesh name](images/kiki-ffxiv-4-mesh-name.png)
+
+2. Select Kiki and the bones. Go to **File > Export > FBX**.
+3. Turn on **Limit to: Selected Objects**, and under **Armature** turn off **Add Leaf Bones**.
+
+### H. Make the mod in TexTools
+
+The button names here come from TexTools 3.1.1.7. Kiki's own mod was built with TexTools' command line, so these clicks were not tested one by one.
+
+1. Go to **View > Transaction Manager**. Set **Transaction Target** to **PMP**, choose where to save, and press **Begin Transaction**. TexTools then writes a mod file and leaves your game alone.
+2. **Model:** open the Lalafell Toad Suit model, load your FBX and import it. Save.
+3. **Material:** open the material and press **Load Preset**. Choose `character`, then `Default Monster - Diffuse + Mask`. The Toad Suit has no color texture of its own, and this preset adds one. Then press **Make Textures Unique**, so you do not change the textures of another item. Save.
+4. **Textures:** press **View/Edit Texture** for each one, load the file and save:
+
+| Texture | File from the exe | What it does |
+|---|---|---|
+| Diffuse | `<model>_atlas.png` | the colors |
+| Normal | `<model>_normal.png` | flat, no bumps |
+| Mask | `<model>_mask.png` | no shine |
+| Index | `<model>_index.png` | everything uses the first color row, which is white in this preset |
+
+5. **Hide the player's head:** press **View/Edit Metadata**. In the equipment part, turn on only `EnableBodyFlags` and `BodyHideGorget`, and turn off everything else. The Toad Suit set then hides the whole head, hair included. Save.
+6. Back in the Transaction Manager, press **Commit Transaction**. Import the `.pmp` in Penumbra.
+
+You can also do step 5 in Penumbra. Open the mod's advanced editing window, go to **Meta Manipulations** and add an **EQP** entry for set `6089`, slot Body, with only those two boxes on. That is entry `129`.
+
+### Other races
+
+- The head is hidden for every race that wears the suit, but the model only changes for the race you replaced. Other races look headless until you replace theirs too.
+- `c0101` covers male and `c0201` covers female characters of the other races, unless a race has its own model.
+- All races share one Toad Suit material, so one material is enough.
+
+### A tail that moves (Miqo'te)
+
+Miqo'te have tail bones called `n_sippo_a` to `n_sippo_e`.
+
+1. Fit the model to `c0201` for female or `c0101` for male.
+2. Export a Miqo'te tail from TexTools too and import it in Blender. Delete the tail itself and keep its bones.
+3. Click the tail bones, hold `Shift` and click the suit's bones. Press `Ctrl+J` to make one skeleton.
+4. In part C, also turn Kiki's tail so it lies along those bones.
+5. In part E, rename `tail1` and `tail2` to `n_sippo_a` and `n_sippo_c` instead of using `j_kosi`. For a smoother bend, divide the tail over all the tail bones.
+
+To give Miqo'te their own model next to the normal one, add an **EQDP** entry in Penumbra: set `6089`, slot Body, race Miqo'te, with **Model** on. The model file is then `c0801e6089_top.mdl` for female and `c0701e6089_top.mdl` for male.
+
+### Problems in FFXIV
+
+| You see | Fix |
+|---|---|
+| TexTools says "Model is corrupt or otherwise invalid" | The mesh name does not end in `0.0` (part G) |
+| Blender gives "float division by zero" on the suit, or its bones are huge | The suit was exported with `ConsoleTools.exe` on a PC that uses a decimal comma. Delete the new files in TexTools' `Skeletons` folder and export from the normal TexTools window |
+| Your own head sticks out | The metadata is missing (part H, step 5) |
+| Your character has no head | You have a race whose model was not replaced |
+| Another mod shows up instead | Two mods replace the Toad Suit. Turn one off |
 
 ---
 
