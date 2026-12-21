@@ -4,6 +4,8 @@ How to turn a model with several textures into a model with one picture, by hand
 
 Written for Blender 4.5 LTS. Steps 1 to 9 were tested on Kiki, and she looked the same before and after.
 
+**Using the Switch version of Kiki?** See [Kiki from New Horizons](NEW-HORIZONS.md). That model has six shirts, normal maps and more bones.
+
 There are three ways to do this. To put the result in FFXIV, go to [Use it in FFXIV](#use-it-in-ffxiv).
 
 | | You need | Opens | Gives you |
