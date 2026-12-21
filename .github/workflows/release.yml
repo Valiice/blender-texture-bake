@@ -1,0 +1,17 @@
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup update stable && rustup default stable && rustup target add i686-pc-windows-msvc
+      - run: cargo test --locked
+      - run: cargo build --release --locked
+      - run: gh release create ${{ github.ref_name }} target/i686-pc-windows-msvc/release/bake-atlas.exe --title ${{ github.ref_name }} --notes "Download bake-atlas.exe and drag a .dae file onto it. It works on Windows 10 and 11 and needs nothing else installed."
+        env:
+          GH_TOKEN: ${{ github.token }}

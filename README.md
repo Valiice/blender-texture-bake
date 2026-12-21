@@ -4,7 +4,13 @@ How to turn a model with several textures into a model with one picture, by hand
 
 Written for Blender 4.5 LTS. Every step was tested on Kiki, and she looked the same before and after.
 
-In a hurry? [The script](#the-script) does the whole bake in one command.
+There are three ways to do this:
+
+| | You need | Opens | Gives you |
+|---|---|---|---|
+| [The exe](#the-exe) | Windows 10 or 11, nothing else | `.dae` | picture + `.dae` |
+| [The script](#the-script) | Blender | `.dae`, `.fbx`, `.obj`, `.glb`, `.gltf` | picture + `.fbx` + `.blend` |
+| By hand, steps 1 to 9 | Blender | anything Blender opens | whatever you export |
 
 > [!NOTE]
 > **Already have the model in Blender with its textures showing?**
@@ -164,9 +170,34 @@ Kiki should look the same as when you started, now with one material and one pic
 
 ---
 
+## The exe
+
+1. Download `bake-atlas.exe` from [Releases](../../releases/latest).
+2. Keep your `.dae` in the same folder as its textures.
+3. Drag the `.dae` onto `bake-atlas.exe`. You can drag several at once.
+
+You do not need Blender, Python or the C++ redistributable. The results go in a `baked` folder next to the model and replace older copies there:
+
+- `<model>_atlas.png`: the single picture
+- `<model>_baked.dae`: the model using that picture, bones included
+
+Keep those two files together. The model keeps its separate parts, but they all share one material and one picture.
+
+Windows may show "Windows protected your PC" the first time, because the exe is not signed. Choose **More info > Run anyway**, or build it yourself with `cargo build --release`.
+
+The picture is 1024 x 1024. For other sizes, use a terminal:
+
+```
+bake-atlas.exe model.dae --size 2048 --margin 16 --out some-folder
+```
+
+It bakes color only. Blender 5 cannot open `.dae` files, so use Blender 4.5 LTS if you want to open the result there.
+
+---
+
 ## The script
 
-`bake_atlas.py` does steps 1 to 9 for you, on any model. You only need Blender and this file.
+`bake_atlas.py` does steps 1 to 9 for you inside Blender. You need Blender and this file. You do not need to install Python, Blender has its own.
 
 ```
 blender -b --python-exit-code 1 -P bake_atlas.py -- "path/to/model.dae"
