@@ -407,11 +407,15 @@ You can also do step 5 in Penumbra. Open the mod's advanced editing window, go t
 
 Kiki's short legs version is almost twice as big as the Lalafell suit, because of her big head and ears. The first match is `0.3937` (centimetres to inches), so she goes from 1.6 m to 0.6 m. Her long legs version is also too big, but no conversion fits, so she keeps her size.
 
-- **To stop it:** turn the option off when you import.
+- **To stop it:** untick **Automatically Adjust Scale** in the import options when you import. Your model keeps the size from Blender, where its joints match the bones, so nothing stretches.
 - **If you leave it on:** check the size after importing. Whether it shrinks depends on your model. Kiki with short legs kept her size on a Lalafell with her `head` bone at `S` `0.8`, but not at `0.85`.
-- **If you want the tiny version:** leave it on, but the limbs will stretch when you move. TexTools shrinks the model and not the bones, so the arms turn around shoulders that are far away.
+- **If you want the tiny version:** leave it on, but the limbs will stretch when you move. TexTools shrinks the model but not the bones, because the skeleton belongs to the game. Kiki's tiny arm is at about 0.25 m, but the shoulder bone it turns around is still at about 0.6 m. The arm swings in a big circle while the chest stays in place, and the skin between them is pulled along.
 
-For a tiny model that does not stretch, let everything follow the hips. In part E, remove all vertex groups, make one new group called `j_kosi`, and assign the whole model to it with weight `1`. It then moves as one solid figure, without moving its arms and legs.
+There are two ways to get a tiny model that does not stretch.
+
+**Tiny and still moving (not tested):** the bones have to shrink too, and TexTools cannot do that. The **Customize+** plugin can. Import your model at its normal size with the option off, then scale the root bone (`n_root`) in Customize+ to about `0.4` on all axes. Only you see this, unless you sync mods with others.
+
+**Tiny and solid:** let everything follow the hips. In part E, remove all vertex groups, make one new group called `j_kosi`, and assign the whole model to it with weight `1`. It then moves as one solid figure, without moving its arms and legs.
 
 ![shrunk](images/kiki-ffxiv-9-shrunk.png)
 
