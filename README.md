@@ -2,7 +2,7 @@
 
 How to turn a model with several textures into a model with one picture, by hand in Blender. The example is Kiki from Animal Crossing: New Leaf. She has four parts (body, eyes, mouth, shirt), each with its own texture.
 
-Written for Blender 4.5 LTS. Every step was tested on Kiki, and she looked the same before and after.
+Written for Blender 4.5 LTS. Steps 1 to 9 were tested on Kiki, and she looked the same before and after.
 
 There are three ways to do this. To put the result in FFXIV, go to [Use it in FFXIV](#use-it-in-ffxiv).
 
@@ -250,17 +250,19 @@ To check that it works with your Blender version, run `blender -b --python-exit-
 
 ## Use it in FFXIV
 
-This turns the baked model into a full body mod on the Toad Suit. You need TexTools, Blender 4.5 and Penumbra. You only need the Toad Suit (body), not the Toad Head.
+This turns a baked model into a full body mod on the Toad Suit. It works for any model with a head, body, arms and legs. Kiki on a Lalafell is the example, so **her numbers are only examples**: follow the steps and use the numbers that fit your model.
 
-There are two versions, pick one before you start:
+You need TexTools, Blender 4.5 and Penumbra. You only need the Toad Suit (body), not the Toad Head.
 
-| | Long legs | Original short legs |
+First pick how your model should fit. If its shape is close to a person, both ways give nearly the same result.
+
+| | Fit the player's body | Keep the original shape |
 |---|---|---|
-| Look | legs as long as the player's | the same shape as in Animal Crossing |
-| Movement | everything follows the player closely | a small waddle, big leg moves like kicks and some emotes can look odd |
-| Height on a Lalafell | 1.2 m with ears | 1.6 m with ears |
+| What you do | stretch arms and legs until they match the player | only change the size and lower the arms |
+| Movement | follows the player closely | the more the shape differs, the odder big moves look, like kicks and sitting |
+| Kiki on a Lalafell | "long legs", 1.3 m with ears | "short legs", 1.6 m with ears |
 
-The numbers below are for Kiki on a Lalafell, starting from the `.fbx` the exe made. The Blender steps were tested with those numbers and TexTools accepted the result. For another model or race the numbers change, but the steps stay the same.
+Only Kiki was tested: the Blender steps were done with her numbers and TexTools accepted the result.
 
 ![result](images/kiki-ffxiv-6-result.png)
 
@@ -268,101 +270,100 @@ From left to right: Lalafell with long legs, Lalafell with short legs, Miqo'te w
 
 ### A. Get the Toad Suit
 
-1. In TexTools, search for **Toad Suit** and open its model. Pick the Lalafell race (`c1101`). Female Lalafell use the same model.
+1. In TexTools, search for **Toad Suit** and open its model. Pick the race you want to replace. Kiki uses Lalafell (`c1101`), and female Lalafell use the same model. See **Other races** for the rest.
 2. Export it as FBX.
 
-### B. Make Kiki the right size
+### B. Make your model the right size
 
 1. In a new Blender scene, delete everything. Then use **File > Import > FBX** twice: once for the suit and once for `<model>_baked.fbx`.
-2. Click **Kiki's** bones, not the suit's. Press `S`, type the size and press `Enter`: `0.0215` for long legs, `0.0328` for short legs.
+2. Press `Numpad 1` for the front view. Click **your model's** bones, not the suit's. Put its feet on the floor (the red line) with `G` `Z` if they are not there yet.
+3. Press `S` and move the mouse until the size is right, then click. You can also type a number and press `Enter`.
+   - **Fit the player's body:** the distance from hips to neck is the same as on the suit.
+   - **Keep the original shape:** the feet are on the floor and the neck is as high as the suit's neck.
 
-For another model or race, this is how you find the size:
+The number depends on how big your model was made, so it is different for every model. For Kiki it was `0.0215` to fit the body and `0.0328` to keep her shape.
 
-- **Long legs:** the distance from hips to neck is the same as on the suit.
-- **Short legs:** the feet are on the floor and the neck is as high as the suit's neck. Kiki's hips are then about as high as the Lalafell's knees.
-
-This is the long legs version. Her legs are still too short and her arms still point sideways:
+This is Kiki sized to fit the body. Her legs are still too short and her arms still point sideways:
 
 ![size](images/kiki-ffxiv-1-size.png)
 
-### C. Move her arms and legs onto the FFXIV bones
+### C. Move the arms and legs onto the FFXIV bones
 
 Do not move the suit or its bones. The game has fixed bones, so your model has to fit them.
 
-1. Keep Kiki's bones selected and press `Ctrl+Tab` for Pose Mode. Press `Numpad 1` for the front view.
+1. Keep your model's bones selected and press `Ctrl+Tab` for Pose Mode.
 2. In the bar above the 3D view, set the pivot point to **Individual Origins**.
-3. Click each bone and type the keys from the table for your version. Left and right are Kiki's own.
+3. Click a bone and use the keys from the table. Move the mouse until it looks right, or type a number. Left and right are the model's own.
 
-**Long legs**
+**Fit the player's body**
 
-| Bone | Keys | Why |
-|---|---|---|
-| `Lfoot1` and `Rfoot1` together | `S` `Z` `2.7` | longer legs |
-| `Lfoot1` | `G` `X` `0.024` | left hip outward |
-| `Rfoot1` | `G` `X` `-0.024` | right hip outward |
-| `Larm1` | `R` `Y` `45` | left arm down |
-| `Rarm1` | `R` `Y` `-45` | right arm down |
-| `Larm1` and `Rarm1` together | `S` `1.15` | longer arms |
-| `head` | `S` `0.85` | smaller head |
+| Goal | Bones | Keys | Kiki's number |
+|---|---|---|---|
+| Legs as long as the suit's | both upper legs (`Lfoot1`, `Rfoot1`) | `S` `Z` | `2.7` |
+| Hips on the suit's hips | left upper leg | `G` `X` | `0.024` |
+| | right upper leg | `G` `X` | `-0.024` |
+| Arms along the suit's arms | left upper arm (`Larm1`) | `R` `Y` | `45` |
+| | right upper arm (`Rarm1`) | `R` `Y` | `-45` |
+| Elbows on the suit's elbows | both upper arms | `S` | `1.15` |
 
-Then press `Ctrl+Tab` to go back to Object Mode, and press `G` `Z` `0.242` to put her feet on the floor.
+Skip a row if that part already fits. Then press `Ctrl+Tab` to go back to Object Mode, and use `G` `Z` to put the feet back on the floor (`0.242` for Kiki).
 
-Her shoulders, elbows, hips and knees should now sit on the suit's bones. A few centimetres off is fine:
+It is right when shoulders, elbows, hips and knees sit on the suit's bones. A few centimetres off is fine:
 
 ![fitted](images/kiki-ffxiv-2-fitted.png)
 
-**Original short legs**
+**Keep the original shape**
 
-| Bone | Keys | Why |
-|---|---|---|
-| `Larm1` | `R` `Y` `45` | left arm down |
-| `Rarm1` | `R` `Y` `-45` | right arm down |
-| `Larm1` and `Rarm1` together | `S` `0.9` | arms closer to the real length |
-
-Press `Ctrl+Tab` to go back to Object Mode. Leave the legs, the head and the height alone. Her arms stay a bit longer than the suit's, which is fine:
+Only turn the two upper arms, like in the table above, until they point the same way as the suit's arms. Press `Ctrl+Tab` to go back to Object Mode. Leave the legs, the head and the height alone. The arms can be longer or shorter than the suit's:
 
 ![short fitted](images/kiki-ffxiv-7-short-fitted.png)
 
-### D. Remove her old bones
+### D. Remove the old bones
 
-1. Click Kiki herself. In the **Modifiers** tab (blue wrench), open the menu of the **Armature** modifier and choose **Apply**. This keeps the new pose.
+1. Click the model itself. In the **Modifiers** tab (blue wrench), open the menu of the **Armature** modifier and choose **Apply**. This keeps the new pose.
 2. Press `Alt+P` and choose **Clear Parent and Keep Transformation**.
 3. Press `Ctrl+A` and choose **All Transforms**.
-4. Click her old bones and delete them.
+4. Click the old bones and delete them.
 
 ### E. Rename the vertex groups to FFXIV bones
 
 A vertex group says which points follow which bone. The game finds bones by name, so renaming the groups is enough. You do not have to paint weights.
 
-1. Click Kiki and open the **Data** tab (green triangle), then **Vertex Groups**.
-2. Double-click each name and change it:
+1. Click the model and open the **Data** tab (green triangle), then **Vertex Groups**.
+2. Double-click each name and change it to the FFXIV bone for that body part. Your model's old names can be different from Kiki's:
 
-| Old name | New name |
-|---|---|
-| `head` | `j_kao` |
-| `chest` | `j_sebo_c` |
-| `base` | `j_sebo_a` |
-| `waist` | `j_kosi` |
-| `Larm1`, `Larm2` | `j_ude_a_l`, `j_ude_b_l` |
-| `Rarm1`, `Rarm2` | `j_ude_a_r`, `j_ude_b_r` |
-| `Lfoot1`, `Lfoot2` | long legs: `j_asi_a_l`, `j_asi_c_l`<br>short legs: `j_asi_b_l`, `j_asi_c_l` |
-| `Rfoot1`, `Rfoot2` | long legs: `j_asi_a_r`, `j_asi_c_r`<br>short legs: `j_asi_b_r`, `j_asi_c_r` |
+| Body part | Kiki's name | FFXIV name |
+|---|---|---|
+| Head | `head` | `j_kao` |
+| Chest | `chest` | `j_sebo_c` |
+| Belly | `base` | `j_sebo_a` |
+| Hips | `waist` | `j_kosi` |
+| Upper arm, lower arm (left) | `Larm1`, `Larm2` | `j_ude_a_l`, `j_ude_b_l` |
+| Upper arm, lower arm (right) | `Rarm1`, `Rarm2` | `j_ude_a_r`, `j_ude_b_r` |
+| Upper leg, lower leg (left) | `Lfoot1`, `Lfoot2` | `j_asi_a_l`, `j_asi_c_l` |
+| Upper leg, lower leg (right) | `Rfoot1`, `Rfoot2` | `j_asi_a_r`, `j_asi_c_r` |
 
-With short legs, her legs hang on the player's knees (`j_asi_b`) instead of the hips.
+If your model has more parts, these are the other names: neck `j_kubi`, hands `j_te_l` and `j_te_r`, feet `j_asi_d_l` and `j_asi_d_r`.
 
-3. Lalafell have no tail bones, so the tail has to follow the hips. Press `Tab` for Edit Mode and `Alt+A` to select nothing. Click `tail1` and press **Select**, then click `tail2` and press **Select**.
-4. Click `j_kosi`, set **Weight** to `1` and press **Assign**. Press `Tab` again.
-5. Remove the groups `tail1` and `tail2` with the **-** button.
+**Kept the original shape with short legs?** If your model's hips are about as high as the suit's knees, use `j_asi_b_l` and `j_asi_b_r` for the upper legs instead. The legs then hang on the player's knees. Kiki's short legs version does this.
+
+Every group needs an FFXIV name. Parts without a bone of their own, like a tail, wings or a hat, join the closest body part. This is how Kiki's tail joins her hips, because Lalafell have no tail bones:
+
+1. Press `Tab` for Edit Mode and `Alt+A` to select nothing. Click `tail1` and press **Select**, then do the same for `tail2`.
+2. Click `j_kosi`, set **Weight** to `1` and press **Assign**. Press `Tab` again.
+3. Remove the groups `tail1` and `tail2` with the **-** button.
 
 Before and after:
 
 ![vertex groups](images/kiki-ffxiv-3-vertex-groups.png)
 
-### F. Attach her to the FFXIV bones
+### F. Attach the model to the FFXIV bones
 
-1. Delete the three parts of the Toad Suit. Keep its bones.
-2. Click Kiki, hold `Shift` and click the FFXIV bones. Press `Ctrl+P` and choose **Armature Deform**. Do not choose "With Automatic Weights", that would replace the groups you just made.
+1. Delete the parts of the Toad Suit. Keep its bones.
+2. Click your model, hold `Shift` and click the FFXIV bones. Press `Ctrl+P` and choose **Armature Deform**. Do not choose "With Automatic Weights", that would replace the groups you just made.
 3. Test it: click the bones, go to Pose Mode and rotate an arm. Undo it with `Ctrl+Z` before you go on.
+
+If your model never had bones or vertex groups, skip parts D and E and do choose **With Automatic Weights** here. That was not tested for this guide, so check every arm and leg in step 3.
 
 ![pose test](images/kiki-ffxiv-5-pose-test.png)
 
@@ -372,11 +373,11 @@ The short legs version:
 
 ### G. Name and export
 
-1. Click Kiki, press `F2` and name her `Kiki Part 0.0`. The name has to end in numbers like that, or TexTools skips her.
+1. Click your model, press `F2` and give it a name that ends in `Part 0.0`, such as `Kiki Part 0.0`. Without those numbers TexTools skips it.
 
 ![mesh name](images/kiki-ffxiv-4-mesh-name.png)
 
-2. Select Kiki and the bones. Go to **File > Export > FBX**.
+2. Select the model and the bones. Go to **File > Export > FBX**.
 3. Turn on **Limit to: Selected Objects**, and under **Armature** turn off **Add Leaf Bones**.
 
 ### H. Make the mod in TexTools
@@ -384,7 +385,7 @@ The short legs version:
 The button names here come from TexTools 3.1.1.7. Kiki's own mod was built with TexTools' command line, so these clicks were not tested one by one.
 
 1. Go to **View > Transaction Manager**. Set **Transaction Target** to **PMP**, choose where to save, and press **Begin Transaction**. TexTools then writes a mod file and leaves your game alone.
-2. **Model:** open the Lalafell Toad Suit model, choose your FBX, **turn off Automatically Adjust Scale** and import it. With that option on, TexTools shrinks the short legs version to 0.6 m, because it takes her big head for a size mistake. If you want to leave the option on, make her head smaller in part C: `head`, `S` `0.85`. She is then 1.5 m tall and TexTools leaves her size alone. Save.
+2. **Model:** open the Toad Suit model of your race, choose your FBX, **turn off Automatically Adjust Scale** and import it. With that option on, TexTools can shrink a model that is much bigger than the suit, see **Why TexTools can shrink your model** below. Save.
 3. **Material:** open the material and press **Load Preset**. Choose `character`, then `Default Monster - Diffuse + Mask`. The Toad Suit has no color texture of its own, and this preset adds one. Then press **Make Textures Unique**, so you do not change the textures of another item. Save.
 4. **Textures:** press **View/Edit Texture** for each one, load the file and save:
 
@@ -400,15 +401,31 @@ The button names here come from TexTools 3.1.1.7. Kiki's own mod was built with 
 
 You can also do step 5 in Penumbra. Open the mod's advanced editing window, go to **Meta Manipulations** and add an **EQP** entry for set `6089`, slot Body, with only those two boxes on. That is entry `129`.
 
-### Both versions in one mod
+### Why TexTools can shrink your model
 
-You can put both models in one mod and choose in Penumbra. Make both versions with the steps above. In Penumbra, add a **single select** option group called `Legs` to the mod, with the options `Long legs` and `Original short legs`. Give each option its own `c1101e6089_top.mdl`. Keep the material, textures and EQP entry in the default part, because both versions use them.
+**Automatically Adjust Scale** measures your model from corner to corner and compares it with the suit you replace. If they differ by 30% or more, TexTools thinks you mixed up units like inches and centimetres. It then tries a fixed list of conversions and uses the first one that brings your model close to the suit's size.
+
+Kiki's short legs version is almost twice as big as the Lalafell suit, because of her big head and ears. The first match is `0.3937` (centimetres to inches), so she goes from 1.6 m to 0.6 m. Her long legs version is also too big, but no conversion fits, so she keeps her size.
+
+- **To stop it:** turn the option off when you import.
+- **If you leave it on:** check the size after importing. Whether it shrinks depends on your model. Kiki with short legs kept her size on a Lalafell with her `head` bone at `S` `0.8`, but not at `0.85`.
+- **If you want the tiny version:** leave it on, but the limbs will stretch when you move. TexTools shrinks the model and not the bones, so the arms turn around shoulders that are far away.
+
+For a tiny model that does not stretch, let everything follow the hips. In part E, remove all vertex groups, make one new group called `j_kosi`, and assign the whole model to it with weight `1`. It then moves as one solid figure, without moving its arms and legs.
+
+![shrunk](images/kiki-ffxiv-9-shrunk.png)
+
+From left to right: shrunk and standing still, shrunk and moving, tiny and solid in that same pose.
+
+### More versions in one mod
+
+You can put several versions in one mod and choose in Penumbra. Make each version with the steps above. In Penumbra, add a **single select** option group to the mod with one option for each version, such as `Long legs` and `Original short legs`. Give each option its own model file (`c1101e6089_top.mdl` for Lalafell). Keep the material, textures and EQP entry in the default part, because all versions use them.
 
 ### Other races
 
 - The head is hidden for every race that wears the suit, but the model only changes for the race you replaced. Other races look headless until you replace theirs too.
 - `c0101` covers male and `c0201` covers female characters of the other races, unless a race has its own model.
-- With short legs, tall races get a very big Kiki: 2.4 m or more, even with a smaller head.
+- A model with a big head gets very big on tall races. Kiki with short legs is about 3.1 to 3.5 m with ears. Her head is more than half of her height. If that is too big, make the `head` bone smaller in part C.
 - All races share one Toad Suit material, so one material is enough.
 
 ### A tail that moves (Miqo'te)
@@ -429,7 +446,7 @@ To give Miqo'te their own model next to the normal one, add an **EQDP** entry in
 |---|---|
 | TexTools says "Model is corrupt or otherwise invalid" | The mesh name does not end in `0.0` (part G) |
 | Blender gives "float division by zero" on the suit, or its bones are huge | The suit was exported with `ConsoleTools.exe` on a PC that uses a decimal comma. Delete the new files in TexTools' `Skeletons` folder and export from the normal TexTools window |
-| Kiki is tiny in game | TexTools shrank her. Import again with **Automatically Adjust Scale** off (part H, step 2) |
+| Your model is tiny in game | TexTools shrank it. Import again with **Automatically Adjust Scale** off (part H, step 2) |
 | Your own head sticks out | The metadata is missing (part H, step 5) |
 | Your character has no head | You have a race whose model was not replaced |
 | Another mod shows up instead | Two mods replace the Toad Suit. Turn one off |
