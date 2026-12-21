@@ -1,0 +1,6 @@
+# 32-bit runs on every Windows 10 and 11, crt-static removes the need for the C++ redistributable.
+[build]
+target = "i686-pc-windows-msvc"
+
+[target.i686-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

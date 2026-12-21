@@ -1,0 +1,14 @@
+[package]
+name = "bake-atlas"
+version = "1.0.0"
+edition = "2024"
+description = "Merge every texture of a .dae model into one picture"
+
+[dependencies]
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "bmp", "tga"] }
+percent-encoding = "2"
+roxmltree = "0.20"
+
+[profile.release]
+lto = true
+strip = true
