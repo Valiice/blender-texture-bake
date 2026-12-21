@@ -252,11 +252,19 @@ To check that it works with your Blender version, run `blender -b --python-exit-
 
 This turns the baked model into a full body mod on the Toad Suit. You need TexTools, Blender 4.5 and Penumbra. You only need the Toad Suit (body), not the Toad Head.
 
+There are two versions, pick one before you start:
+
+| | Long legs | Original short legs |
+|---|---|---|
+| Look | legs as long as the player's | the same shape as in Animal Crossing |
+| Movement | everything follows the player closely | a small waddle, big leg moves like kicks and some emotes can look odd |
+| Height on a Lalafell | 1.2 m with ears | 1.6 m with ears |
+
 The numbers below are for Kiki on a Lalafell, starting from the `.fbx` the exe made. The Blender steps were tested with those numbers and TexTools accepted the result. For another model or race the numbers change, but the steps stay the same.
 
 ![result](images/kiki-ffxiv-6-result.png)
 
-Left: Lalafell. Right: Miqo'te, where the tail uses the real tail bones.
+From left to right: Lalafell with long legs, Lalafell with short legs, Miqo'te with long legs, Miqo'te with short legs.
 
 ### A. Get the Toad Suit
 
@@ -266,9 +274,14 @@ Left: Lalafell. Right: Miqo'te, where the tail uses the real tail bones.
 ### B. Make Kiki the right size
 
 1. In a new Blender scene, delete everything. Then use **File > Import > FBX** twice: once for the suit and once for `<model>_baked.fbx`.
-2. Click **Kiki's** bones, not the suit's. Press `S`, type `0.0215` and press `Enter`.
+2. Click **Kiki's** bones, not the suit's. Press `S`, type the size and press `Enter`: `0.0215` for long legs, `0.0328` for short legs.
 
-The size is right when the distance from her hips to her neck is the same as on the suit. Her legs are still too short and her arms still point sideways:
+For another model or race, this is how you find the size:
+
+- **Long legs:** the distance from hips to neck is the same as on the suit.
+- **Short legs:** the feet are on the floor and the neck is as high as the suit's neck. Kiki's hips are then about as high as the Lalafell's knees.
+
+This is the long legs version. Her legs are still too short and her arms still point sideways:
 
 ![size](images/kiki-ffxiv-1-size.png)
 
@@ -278,7 +291,9 @@ Do not move the suit or its bones. The game has fixed bones, so your model has t
 
 1. Keep Kiki's bones selected and press `Ctrl+Tab` for Pose Mode. Press `Numpad 1` for the front view.
 2. In the bar above the 3D view, set the pivot point to **Individual Origins**.
-3. Click each bone and type these keys. Left and right are Kiki's own.
+3. Click each bone and type the keys from the table for your version. Left and right are Kiki's own.
+
+**Long legs**
 
 | Bone | Keys | Why |
 |---|---|---|
@@ -290,11 +305,23 @@ Do not move the suit or its bones. The game has fixed bones, so your model has t
 | `Larm1` and `Rarm1` together | `S` `1.15` | longer arms |
 | `head` | `S` `0.85` | smaller head |
 
-4. Press `Ctrl+Tab` to go back to Object Mode. Press `G` `Z` `0.242` to put her feet on the floor.
+Then press `Ctrl+Tab` to go back to Object Mode, and press `G` `Z` `0.242` to put her feet on the floor.
 
 Her shoulders, elbows, hips and knees should now sit on the suit's bones. A few centimetres off is fine:
 
 ![fitted](images/kiki-ffxiv-2-fitted.png)
+
+**Original short legs**
+
+| Bone | Keys | Why |
+|---|---|---|
+| `Larm1` | `R` `Y` `45` | left arm down |
+| `Rarm1` | `R` `Y` `-45` | right arm down |
+| `Larm1` and `Rarm1` together | `S` `0.9` | arms closer to the real length |
+
+Press `Ctrl+Tab` to go back to Object Mode. Leave the legs, the head and the height alone. Her arms stay a bit longer than the suit's, which is fine:
+
+![short fitted](images/kiki-ffxiv-7-short-fitted.png)
 
 ### D. Remove her old bones
 
@@ -318,8 +345,10 @@ A vertex group says which points follow which bone. The game finds bones by name
 | `waist` | `j_kosi` |
 | `Larm1`, `Larm2` | `j_ude_a_l`, `j_ude_b_l` |
 | `Rarm1`, `Rarm2` | `j_ude_a_r`, `j_ude_b_r` |
-| `Lfoot1`, `Lfoot2` | `j_asi_a_l`, `j_asi_c_l` |
-| `Rfoot1`, `Rfoot2` | `j_asi_a_r`, `j_asi_c_r` |
+| `Lfoot1`, `Lfoot2` | long legs: `j_asi_a_l`, `j_asi_c_l`<br>short legs: `j_asi_b_l`, `j_asi_c_l` |
+| `Rfoot1`, `Rfoot2` | long legs: `j_asi_a_r`, `j_asi_c_r`<br>short legs: `j_asi_b_r`, `j_asi_c_r` |
+
+With short legs, her legs hang on the player's knees (`j_asi_b`) instead of the hips.
 
 3. Lalafell have no tail bones, so the tail has to follow the hips. Press `Tab` for Edit Mode and `Alt+A` to select nothing. Click `tail1` and press **Select**, then click `tail2` and press **Select**.
 4. Click `j_kosi`, set **Weight** to `1` and press **Assign**. Press `Tab` again.
@@ -337,6 +366,10 @@ Before and after:
 
 ![pose test](images/kiki-ffxiv-5-pose-test.png)
 
+The short legs version:
+
+![short pose test](images/kiki-ffxiv-8-short-pose-test.png)
+
 ### G. Name and export
 
 1. Click Kiki, press `F2` and name her `Kiki Part 0.0`. The name has to end in numbers like that, or TexTools skips her.
@@ -351,7 +384,7 @@ Before and after:
 The button names here come from TexTools 3.1.1.7. Kiki's own mod was built with TexTools' command line, so these clicks were not tested one by one.
 
 1. Go to **View > Transaction Manager**. Set **Transaction Target** to **PMP**, choose where to save, and press **Begin Transaction**. TexTools then writes a mod file and leaves your game alone.
-2. **Model:** open the Lalafell Toad Suit model, load your FBX and import it. Save.
+2. **Model:** open the Lalafell Toad Suit model, choose your FBX, **turn off Automatically Adjust Scale** and import it. With that option on, TexTools shrinks the short legs version to 0.6 m, because it takes her big head for a size mistake. Save.
 3. **Material:** open the material and press **Load Preset**. Choose `character`, then `Default Monster - Diffuse + Mask`. The Toad Suit has no color texture of its own, and this preset adds one. Then press **Make Textures Unique**, so you do not change the textures of another item. Save.
 4. **Textures:** press **View/Edit Texture** for each one, load the file and save:
 
@@ -367,10 +400,15 @@ The button names here come from TexTools 3.1.1.7. Kiki's own mod was built with 
 
 You can also do step 5 in Penumbra. Open the mod's advanced editing window, go to **Meta Manipulations** and add an **EQP** entry for set `6089`, slot Body, with only those two boxes on. That is entry `129`.
 
+### Both versions in one mod
+
+You can put both models in one mod and choose in Penumbra. Make both versions with the steps above. In Penumbra, add a **single select** option group called `Legs` to the mod, with the options `Long legs` and `Original short legs`. Give each option its own `c1101e6089_top.mdl`. Keep the material, textures and EQP entry in the default part, because both versions use them.
+
 ### Other races
 
 - The head is hidden for every race that wears the suit, but the model only changes for the race you replaced. Other races look headless until you replace theirs too.
 - `c0101` covers male and `c0201` covers female characters of the other races, unless a race has its own model.
+- With short legs, tall races get a very big Kiki: 2.4 m or more, even with a smaller head.
 - All races share one Toad Suit material, so one material is enough.
 
 ### A tail that moves (Miqo'te)
@@ -391,6 +429,7 @@ To give Miqo'te their own model next to the normal one, add an **EQDP** entry in
 |---|---|
 | TexTools says "Model is corrupt or otherwise invalid" | The mesh name does not end in `0.0` (part G) |
 | Blender gives "float division by zero" on the suit, or its bones are huge | The suit was exported with `ConsoleTools.exe` on a PC that uses a decimal comma. Delete the new files in TexTools' `Skeletons` folder and export from the normal TexTools window |
+| Kiki is tiny in game | TexTools shrank her. Import again with **Automatically Adjust Scale** off (part H, step 2) |
 | Your own head sticks out | The metadata is missing (part H, step 5) |
 | Your character has no head | You have a race whose model was not replaced |
 | Another mod shows up instead | Two mods replace the Toad Suit. Turn one off |
