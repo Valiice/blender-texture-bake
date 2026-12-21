@@ -193,6 +193,20 @@ bake-atlas.exe model.dae --size 2048 --margin 16 --out some-folder
 
 It bakes color only. Blender 5 cannot open `.dae` files, so use Blender 4.5 LTS if you want to open the result there.
 
+### How the exe works
+
+A `.dae` is a text file. It lists the shape, the bones, which texture each part uses, and the UVs: the numbers that say which spot of the texture goes on which corner of the model. The exe changes the UVs and textures, and leaves the rest alone.
+
+1. **Read the model.** It finds every material and the texture or plain color behind it. If a texture file is missing, it stops and names the file.
+2. **Divide the picture into a grid.** Every material gets one square. Kiki has four materials, so her picture is a 2 x 2 grid.
+3. **Copy each texture into its square.** Textures are scaled to fit. If a model repeats a texture, the repeats are drawn too. Each square gets an 8 pixel border, so colors from one square do not leak into the next.
+4. **Move the UVs.** Each UV is shrunk and shifted so it points at the same spot as before, now inside its square.
+5. **Write the new model.** All materials are replaced by one that uses the new picture. The original files are not changed.
+
+This is not the same as baking in Blender. Blender unfolds the model again and paints the colors onto the new layout. The exe keeps the old layout and moves the textures together. The model looks the same either way, but the two pictures look different, so do not mix the picture from one with the model from the other.
+
+The code is in `src`: `dae.rs` reads and rewrites the model, `atlas.rs` makes the picture, and `main.rs` handles files and options.
+
 ---
 
 ## The script
