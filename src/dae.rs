@@ -10,7 +10,7 @@ use roxmltree::{Document, Node};
 use crate::atlas::{UvRange, Wrap};
 
 pub type Result<T> = std::result::Result<T, String>;
-type Ids<'a> = HashMap<&'a str, Node<'a, 'a>>;
+pub type Ids<'a> = HashMap<&'a str, Node<'a, 'a>>;
 
 #[derive(Clone, PartialEq, Debug)]
 pub enum Paint {
@@ -25,22 +25,23 @@ pub struct Material<'a> {
 }
 
 /// One block of faces with one material.
-struct Part<'a> {
-    faces: Node<'a, 'a>,
-    material: usize,
-    uv: Option<Uv<'a>>,
+pub struct Part<'a> {
+    pub faces: Node<'a, 'a>,
+    pub material: usize,
+    pub uv: Option<Uv<'a>>,
 }
 
-struct Uv<'a> {
-    input: Node<'a, 'a>,
+pub struct Uv<'a> {
+    pub input: Node<'a, 'a>,
     source_id: &'a str,
-    values: Vec<[f64; 2]>,
+    pub values: Vec<[f64; 2]>,
     used: HashSet<usize>,
 }
 
 pub struct Model<'a> {
-    doc: &'a Document<'a>,
-    parts: Vec<Part<'a>>,
+    pub doc: &'a Document<'a>,
+    pub ids: Ids<'a>,
+    pub parts: Vec<Part<'a>>,
     pub materials: Vec<Material<'a>>,
 }
 
@@ -99,6 +100,7 @@ impl<'a> Model<'a> {
         }
         Ok(Self {
             doc,
+            ids,
             parts,
             materials,
         })
@@ -185,7 +187,7 @@ impl<'a> Model<'a> {
 }
 
 /// COLLADA 1.4 and 1.5 use different namespaces, so compare the bare name.
-fn is(node: Node, name: &str) -> bool {
+pub fn is(node: Node, name: &str) -> bool {
     node.is_element() && node.tag_name().name() == name
 }
 
@@ -195,24 +197,24 @@ fn is_faces(node: Node) -> bool {
         .any(|name| is(node, name))
 }
 
-fn children<'a>(node: Node<'a, 'a>, name: &str) -> impl Iterator<Item = Node<'a, 'a>> {
+pub fn children<'a>(node: Node<'a, 'a>, name: &str) -> impl Iterator<Item = Node<'a, 'a>> {
     node.children().filter(move |c| is(*c, name))
 }
 
-fn child<'a>(node: Node<'a, 'a>, name: &str) -> Option<Node<'a, 'a>> {
+pub fn child<'a>(node: Node<'a, 'a>, name: &str) -> Option<Node<'a, 'a>> {
     children(node, name).next()
 }
 
-fn descendant<'a>(node: Node<'a, 'a>, name: &str) -> Option<Node<'a, 'a>> {
+pub fn descendant<'a>(node: Node<'a, 'a>, name: &str) -> Option<Node<'a, 'a>> {
     node.descendants().find(|c| is(*c, name))
 }
 
-fn text<'a>(node: Node<'a, 'a>) -> &'a str {
+pub fn text<'a>(node: Node<'a, 'a>) -> &'a str {
     node.text().unwrap_or_default().trim()
 }
 
 /// The id in an attribute like url="#id".
-fn link<'a>(node: Node<'a, 'a>, attribute: &str) -> Option<&'a str> {
+pub fn link<'a>(node: Node<'a, 'a>, attribute: &str) -> Option<&'a str> {
     node.attribute(attribute)?.strip_prefix('#')
 }
 
@@ -243,7 +245,7 @@ fn bindings<'a>(
 }
 
 /// Follows bones and shape keys down to the shape they move.
-fn geometry_of<'a>(mut id: &'a str, ids: &Ids<'a>) -> Option<&'a str> {
+pub fn geometry_of<'a>(mut id: &'a str, ids: &Ids<'a>) -> Option<&'a str> {
     const DEEPEST: usize = 8;
     for _ in 0..DEEPEST {
         let node = *ids.get(id)?;
@@ -256,7 +258,6 @@ fn geometry_of<'a>(mut id: &'a str, ids: &Ids<'a>) -> Option<&'a str> {
 }
 
 fn read_uv<'a>(faces: Node<'a, 'a>, ids: &Ids<'a>) -> Result<Option<Uv<'a>>> {
-    let number = |n: Node, name: &str| n.attribute(name).and_then(|v| v.parse::<usize>().ok());
     let input = children(faces, "input")
         .filter(|c| c.attribute("semantic") == Some("TEXCOORD"))
         .min_by_key(|c| number(*c, "set").unwrap_or(0));
@@ -292,8 +293,12 @@ fn read_uv<'a>(faces: Node<'a, 'a>, ids: &Ids<'a>) -> Result<Option<Uv<'a>>> {
     }))
 }
 
+pub fn number(node: Node, attribute: &str) -> Option<usize> {
+    node.attribute(attribute)?.parse().ok()
+}
+
 /// How many numbers describe one corner of a face.
-fn stride(faces: Node) -> usize {
+pub fn stride(faces: Node) -> usize {
     let offsets = faces
         .children()
         .filter(|c| is(*c, "input"))
@@ -301,7 +306,7 @@ fn stride(faces: Node) -> usize {
     1 + offsets.max().unwrap_or(0)
 }
 
-fn corners(faces: Node) -> Result<Vec<usize>> {
+pub fn corners(faces: Node) -> Result<Vec<usize>> {
     let mut all = Vec::new();
     for list in faces.descendants().filter(|c| is(*c, "p") || is(*c, "h")) {
         all.extend(parse::<usize>(list.text().unwrap_or_default())?);
@@ -309,7 +314,7 @@ fn corners(faces: Node) -> Result<Vec<usize>> {
     Ok(all)
 }
 
-fn parse<T: std::str::FromStr>(text: &str) -> Result<Vec<T>> {
+pub fn parse<T: std::str::FromStr>(text: &str) -> Result<Vec<T>> {
     text.split_ascii_whitespace()
         .map(|n| {
             n.parse()

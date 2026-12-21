@@ -3,7 +3,10 @@ use std::fs;
 use image::{Rgba, RgbaImage};
 
 use crate::atlas::{Layout, Tile, UvRange, Wrap};
-use crate::{Options, bake};
+use crate::dae::Model;
+use crate::matrix::Matrix;
+use crate::scene::Scene;
+use crate::{Options, bake, fbx};
 
 /// One part with a red and green texture that repeats twice, and one plain blue part without UVs.
 const MODEL: &str = r##"<?xml version="1.0"?>
@@ -88,6 +91,11 @@ fn bakes_a_whole_model() {
             color
         );
     }
+    let fbx = fs::read(out.join("model_baked.fbx")).unwrap();
+    assert!(fbx.starts_with(b"Kaydara FBX Binary"));
+    for name in ["normal", "mask", "index"] {
+        assert!(out.join(format!("model_{name}.png")).is_file());
+    }
     let plain = uvs("atlas_color_1_array");
     assert_eq!(plain.len(), 3);
     assert_eq!(at(&picture, plain[0]), BLUE);
@@ -133,4 +141,91 @@ fn mirrored_and_negative_uvs_keep_their_colors() {
 #[test]
 fn too_many_textures_is_an_error() {
     assert!(Layout::new(64, 8, 16).is_err());
+}
+
+/// The same model, held by an arm bone that sits 5 up and is turned a quarter.
+fn skinned() -> String {
+    let skin = r##"<library_controllers><controller id="c"><skin source="#g">
+<bind_shape_matrix>2 0 0 0 0 2 0 0 0 0 2 0 0 0 0 1</bind_shape_matrix>
+<source id="jn"><Name_array id="ja" count="2">hip arm</Name_array></source>
+<source id="bm"><float_array id="ba" count="32">1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 1 0 -5 -1 0 0 0 0 0 1 0 0 0 0 1</float_array></source>
+<source id="we"><float_array id="wa" count="2">1 0.5</float_array></source>
+<joints><input semantic="JOINT" source="#jn"/><input semantic="INV_BIND_MATRIX" source="#bm"/></joints>
+<vertex_weights count="3"><input semantic="JOINT" source="#jn" offset="0"/><input semantic="WEIGHT" source="#we" offset="1"/>
+<vcount>1 2 1</vcount><v>0 0 0 1 1 1 1 0</v></vertex_weights>
+</skin></controller></library_controllers><library_visual_scenes>"##;
+    let bones = r#"<node id="h" sid="hip" name="hip" type="JOINT"><node id="a" sid="arm" name="arm" type="JOINT">
+<translate>0 5 0</translate><rotate>0 0 1 90</rotate></node></node><node id="n">"#;
+    MODEL
+        .replace("<library_visual_scenes>", skin)
+        .replace(r#"<node id="n">"#, bones)
+        .replace(
+            r##"<instance_geometry url="#g">"##,
+            r##"<instance_controller url="#c">"##,
+        )
+        .replace("</instance_geometry>", "</instance_controller>")
+}
+
+#[test]
+fn bones_and_weights_reach_the_fbx() {
+    let text = skinned();
+    let doc = roxmltree::Document::parse(&text).unwrap();
+    let scene = Scene::read(&Model::read(&doc).unwrap(), |_, uv| uv).unwrap();
+    assert_eq!(scene.mesh.points[1], [2.0, 0.0, 0.0]);
+    assert_eq!(scene.mesh.triangles.len(), 2);
+    assert_eq!(
+        scene.mesh.weights,
+        [vec![(0, 1.0)], vec![(0, 0.5), (1, 0.5)], vec![(1, 1.0)]]
+    );
+    assert_eq!(scene.bones[1].parent, Some(0));
+    // The place in the scene and the place in the skin describe the same bone.
+    let (scene_place, skin_place) = (scene.bones[1].local, scene.bones[1].bind.unwrap());
+    for point in [[0.0, 0.0, 0.0], [1.0, 2.0, 3.0]] {
+        let (a, b) = (scene_place.point(point), skin_place.point(point));
+        assert!(
+            a.iter().zip(b).all(|(a, b)| (a - b).abs() < 1e-9),
+            "{a:?} {b:?}"
+        );
+    }
+    let file = fbx::write(&scene, "model", "model_atlas.png");
+    for name in [
+        &b"model Part 0.0\0\x01Model"[..],
+        b"arm\0\x01Model",
+        b"model_atlas.png",
+    ] {
+        assert!(file.windows(name.len()).any(|w| w == name));
+    }
+}
+
+#[test]
+fn a_matrix_survives_being_taken_apart() {
+    let turn = |[x, y, z]: [f64; 3]| {
+        let about = |axis, angle| Matrix::rotation(axis, angle);
+        about([0.0, 0.0, 1.0], z)
+            .times(&about([0.0, 1.0, 0.0], y))
+            .times(&about([1.0, 0.0, 0.0], x))
+    };
+    for angles in [
+        [10.0, 20.0, 30.0],
+        [-170.0, 5.0, 100.0],
+        [30.0, 90.0, 0.0],
+        [0.0, -90.0, 45.0],
+    ] {
+        for size in [[1.0, 2.0, 3.0], [-1.0, 1.0, 1.0]] {
+            let whole = Matrix::translation([1.0, 2.0, 3.0])
+                .times(&turn(angles))
+                .times(&Matrix::scale(size));
+            let [position, rotation, scale] = whole.decompose();
+            let again = Matrix::translation(position)
+                .times(&turn(rotation))
+                .times(&Matrix::scale(scale));
+            let same = whole
+                .0
+                .iter()
+                .flatten()
+                .zip(again.0.iter().flatten())
+                .all(|(a, b)| (a - b).abs() < 1e-6);
+            assert!(same, "{angles:?} {size:?}");
+        }
+    }
 }

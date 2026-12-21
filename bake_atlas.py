@@ -152,6 +152,8 @@ def main():
     base = args.out / args.model.stem
     bake(image, f"{base}_atlas.png", args.margin)
     use_atlas(obj, image)
+    # TexTools (FFXIV) skips every mesh whose name does not end in a group and part number.
+    obj.name = f"{args.model.stem} Part 0.0"
     bpy.ops.wm.save_as_mainfile(filepath=f"{base}_baked.blend")
     bpy.ops.export_scene.fbx(filepath=f"{base}_baked.fbx", add_leaf_bones=False, path_mode="COPY", embed_textures=True)
     print("Done:", args.out)

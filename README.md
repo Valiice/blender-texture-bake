@@ -8,7 +8,7 @@ There are three ways to do this:
 
 | | You need | Opens | Gives you |
 |---|---|---|---|
-| [The exe](#the-exe) | Windows 10 or 11, nothing else | `.dae` | picture + `.dae` |
+| [The exe](#the-exe) | Windows 10 or 11, nothing else | `.dae` | picture + `.fbx` + `.dae` + blank FFXIV textures |
 | [The script](#the-script) | Blender | `.dae`, `.fbx`, `.obj`, `.glb`, `.gltf` | picture + `.fbx` + `.blend` |
 | By hand, steps 1 to 9 | Blender | anything Blender opens | whatever you export |
 
@@ -179,9 +179,11 @@ Kiki should look the same as when you started, now with one material and one pic
 You do not need Blender, Python or the C++ redistributable. The results go in a `baked` folder next to the model and replace older copies there:
 
 - `<model>_atlas.png`: the single picture
-- `<model>_baked.dae`: the model using that picture, bones included
+- `<model>_baked.fbx`: the model using that picture, bones included. It is one mesh with one material. Blender and TexTools both open it
+- `<model>_baked.dae`: the same model in its old format, still in separate parts
+- `<model>_normal.png`, `<model>_mask.png`, `<model>_index.png`: blank textures for [FFXIV](#use-it-in-ffxiv). You can ignore them for anything else
 
-Keep those two files together. The model keeps its separate parts, but they all share one material and one picture.
+Keep these files together. There is no `.blend`, only Blender can make those: open the `.fbx` and save it.
 
 Windows may show "Windows protected your PC" the first time, because the exe is not signed. Choose **More info > Run anyway**, or build it yourself with `cargo build --release`.
 
@@ -191,7 +193,7 @@ The picture is 1024 x 1024. For other sizes, use a terminal:
 bake-atlas.exe model.dae --size 2048 --margin 16 --out some-folder
 ```
 
-It bakes color only. Blender 5 cannot open `.dae` files, so use Blender 4.5 LTS if you want to open the result there.
+It bakes color only. Blender 5 cannot open `.dae` files, so open the `.fbx` there.
 
 ### How the exe works
 
@@ -201,11 +203,12 @@ A `.dae` is a text file. It lists the shape, the bones, which texture each part 
 2. **Divide the picture into a grid.** Every material gets one square. Kiki has four materials, so her picture is a 2 x 2 grid.
 3. **Copy each texture into its square.** Textures are scaled to fit. If a model repeats a texture, the repeats are drawn too. Each square gets an 8 pixel border, so colors from one square do not leak into the next.
 4. **Move the UVs.** Each UV is shrunk and shifted so it points at the same spot as before, now inside its square.
-5. **Write the new model.** All materials are replaced by one that uses the new picture. The original files are not changed.
+5. **Write the new `.dae`.** All materials are replaced by one that uses the new picture. The original files are not changed.
+6. **Write the `.fbx`.** All parts become one mesh made of triangles, with the same bones and weights as the original.
 
 This is not the same as baking in Blender. Blender unfolds the model again and paints the colors onto the new layout. The exe keeps the old layout and moves the textures together. The model looks the same either way, but the two pictures look different, so do not mix the picture from one with the model from the other.
 
-The code is in `src`: `dae.rs` reads and rewrites the model, `atlas.rs` makes the picture, and `main.rs` handles files and options.
+The code is in `src`: `dae.rs` reads and rewrites the model, `atlas.rs` makes the picture, `scene.rs` collects the shape and bones (with the math in `matrix.rs`), `fbx.rs` writes the `.fbx`, and `main.rs` handles files and options.
 
 ---
 
@@ -238,6 +241,34 @@ It opens `.dae`, `.fbx`, `.obj`, `.glb` and `.gltf` files. The results go in a `
 It bakes color only. Transparency, normal maps and shine maps are not included.
 
 To check that it works with your Blender version, run `blender -b --python-exit-code 1 -P test_bake.py`. It prints `OK`.
+
+---
+
+## Use it in FFXIV
+
+The baked `.fbx` is not a finished mod. It still has the size and bones of its own game. This is how to turn it into a full body mod on the Toad Suit, with TexTools, Blender and Penumbra. You only need the Toad Suit (body). The Toad Head is not needed.
+
+1. **Export the Toad Suit** from TexTools as FBX, for the race you want. Lalafell is `c1101`.
+2. **Open it in Blender** together with your baked `.fbx`.
+3. **Fit your model to the suit.** Scale it, then move the arms and legs until the shoulders, elbows, hips and knees sit on the FFXIV bones. The feet go on the floor.
+4. **Swap the bones.** Remove the old bones and weights. Weight the model to the FFXIV bones, for example the head to `j_kao`, the upper arm to `j_ude_a_l` and the hips to `j_kosi`. A point can follow 4 bones at most.
+5. **Name the mesh** so it ends in `0.0`, for example `Kiki Part 0.0`. TexTools skips meshes without that number.
+6. **Export as FBX** and import it over the Toad Suit in TexTools.
+7. **Set up the material.** The Toad Suit has no color texture of its own, so load the TexTools preset `character > Default Monster - Diffuse + Mask`. Then set these textures:
+
+| Texture | File |
+|---|---|
+| Diffuse | `<model>_atlas.png` |
+| Normal | `<model>_normal.png` |
+| Mask | `<model>_mask.png` |
+| Index | `<model>_index.png` |
+
+8. **Make color row 1 of the material white**, or it tints your picture.
+9. **Hide the head.** In Penumbra, open the mod and go to **Meta Manipulations**. Add an EQP entry for set `6089`, slot Body, and turn off everything except the first box and the gorget box (the entry is `129`). The game then hides the whole head.
+
+Tails only move on races that have one. Weight the tail to `n_sippo_a` up to `n_sippo_e` for Miqo'te. Lalafell do not have those bones, so there the tail follows `j_kosi` and stays stiff.
+
+If bones are missing or huge after exporting with the TexTools command line (`ConsoleTools.exe`), your Windows uses a decimal comma. Use the normal TexTools window instead, and delete the broken files from the `Skeletons` folder.
 
 ---
 

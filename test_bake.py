@@ -48,6 +48,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
     bpy.ops.wm.open_mainfile(filepath=str(folder / "baked" / "model_baked.blend"))
     mesh, = [o for o in bpy.data.objects if o.type == "MESH"]
+    assert mesh.name == "model Part 0.0", mesh.name
     assert len(mesh.data.materials) == 1 and [u.name for u in mesh.data.uv_layers] == ["Atlas"]
     atlas = bpy.data.images.load(str(folder / "baked" / "model_atlas.png"))
     assert tuple(atlas.size) == (256, 256)

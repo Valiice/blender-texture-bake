@@ -2,6 +2,9 @@
 
 mod atlas;
 mod dae;
+mod fbx;
+mod matrix;
+mod scene;
 #[cfg(test)]
 mod tests;
 
@@ -14,9 +17,18 @@ use std::process::ExitCode;
 use atlas::{Layout, Tile, Wrap};
 use dae::{Material, Model, Paint, Result};
 use image::{Rgba, RgbaImage};
+use scene::Scene;
 
 const USAGE: &str =
     "Usage: bake-atlas model.dae [more.dae ...] [--out FOLDER] [--size 1024] [--margin 8]";
+
+/// The other textures an FFXIV material wants next to the color, without any detail in them.
+const FFXIV_BLANKS: [(&str, Rgba<u8>); 3] = [
+    ("normal", Rgba([128, 128, 255, 255])), // flat, blue is how solid it is
+    ("mask", Rgba([0, 128, 255, 255])),     // no shine, blue is no shadow
+    ("index", Rgba([0, 255, 0, 255])),      // everything on the first row of the color table
+];
+const BLANK_SIZE: u32 = 64;
 
 struct Options {
     models: Vec<PathBuf>,
@@ -123,19 +135,34 @@ fn bake(path: &Path, options: &Options) -> Result<PathBuf> {
 
     let stem = path.file_stem().unwrap_or_default().to_string_lossy();
     let picture = format!("{stem}_atlas.png");
-    let rewritten = model.rewrite(&picture, |n, uv| {
-        layout.map(n, model.materials[n].range, uv)
-    })?;
+    let move_uv = |n: usize, uv| layout.map(n, model.materials[n].range, uv);
+    let rewritten = model.rewrite(&picture, move_uv)?;
+    let scene = Scene::read(&model, move_uv)?;
 
     let out = options.out.clone().unwrap_or_else(|| folder.join("baked"));
     fs::create_dir_all(&out).map_err(|e| format!("cannot create {}: {e}", out.display()))?;
-    layout
-        .paint(&tiles)
-        .save(out.join(&picture))
-        .map_err(|e| format!("cannot save the picture: {e}"))?;
-    fs::write(out.join(format!("{stem}_baked.dae")), rewritten)
-        .map_err(|e| format!("cannot save the model: {e}"))?;
+    save(&layout.paint(&tiles), &out.join(&picture))?;
+    for (name, color) in FFXIV_BLANKS {
+        save(
+            &RgbaImage::from_pixel(BLANK_SIZE, BLANK_SIZE, color),
+            &out.join(format!("{stem}_{name}.png")),
+        )?;
+    }
+    let write = |name: String, data: &[u8]| {
+        fs::write(out.join(name), data).map_err(|e| format!("cannot save the model: {e}"))
+    };
+    write(format!("{stem}_baked.dae"), rewritten.as_bytes())?;
+    write(
+        format!("{stem}_baked.fbx"),
+        &fbx::write(&scene, &stem, &picture),
+    )?;
     Ok(out)
+}
+
+fn save(picture: &RgbaImage, path: &Path) -> Result<()> {
+    picture
+        .save(path)
+        .map_err(|e| format!("cannot save {}: {e}", path.display()))
 }
 
 fn load_tiles(materials: &[Material], folder: &Path) -> Result<Vec<Tile>> {
