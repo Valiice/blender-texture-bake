@@ -384,7 +384,7 @@ The short legs version:
 The button names here come from TexTools 3.1.1.7. Kiki's own mod was built with TexTools' command line, so these clicks were not tested one by one.
 
 1. Go to **View > Transaction Manager**. Set **Transaction Target** to **PMP**, choose where to save, and press **Begin Transaction**. TexTools then writes a mod file and leaves your game alone.
-2. **Model:** open the Lalafell Toad Suit model, choose your FBX, **turn off Automatically Adjust Scale** and import it. With that option on, TexTools shrinks the short legs version to 0.6 m, because it takes her big head for a size mistake. Save.
+2. **Model:** open the Lalafell Toad Suit model, choose your FBX, **turn off Automatically Adjust Scale** and import it. With that option on, TexTools shrinks the short legs version to 0.6 m, because it takes her big head for a size mistake. If you want to leave the option on, make her head smaller in part C: `head`, `S` `0.85`. She is then 1.5 m tall and TexTools leaves her size alone. Save.
 3. **Material:** open the material and press **Load Preset**. Choose `character`, then `Default Monster - Diffuse + Mask`. The Toad Suit has no color texture of its own, and this preset adds one. Then press **Make Textures Unique**, so you do not change the textures of another item. Save.
 4. **Textures:** press **View/Edit Texture** for each one, load the file and save:
 
