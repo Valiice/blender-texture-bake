@@ -51,6 +51,10 @@ Kiki comes from a pack with all the cats. That makes a few things different from
 
 You do not have to rename UV maps this time, they already have the same name.
 
+3. In the **Data** tab (green triangle), open **Color Attributes** and press **-** until the list is empty.
+
+**Do not skip step 3.** The Switch model has hidden colors painted on the mesh, and Kiki's body is black in them. Blender does not show them here, but FFXIV darkens the picture with them, so her body turns black in game.
+
 ---
 
 ## 4. Fix the materials
@@ -217,6 +221,7 @@ Follow part H of the first guide with these files:
 | Baked picture is black | Metallic is not `0` in all four materials (step 4) |
 | Several shirts through each other | Delete the other five before you join (step 2) |
 | White patch in the neck | The neck hole is not filled (step 4). The white collar itself belongs there |
+| Body is black in FFXIV, but the ears, face and shirt are fine | The hidden colors are still on the mesh. Delete the **Color Attributes** (step 3) and export again |
 | Parts overlap in the picture | Something else was still selected when you scaled a part (step 5) |
 | Bumps look wrong or colored | The `normal` picture is not set to Non-Color, or Smart UV Project was used |
 | The script stops with `KeyError` | It names a bone that is not in its list. Add it to `MAP` |

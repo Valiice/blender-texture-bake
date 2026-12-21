@@ -453,6 +453,7 @@ To give Miqo'te their own model next to the normal one, add an **EQDP** entry in
 | TexTools says "Model is corrupt or otherwise invalid" | The mesh name does not end in `0.0` (part G) |
 | Blender gives "float division by zero" on the suit, or its bones are huge | The suit was exported with `ConsoleTools.exe` on a PC that uses a decimal comma. Delete the new files in TexTools' `Skeletons` folder and export from the normal TexTools window |
 | Your model is tiny in game | TexTools shrank it. Import again with **Automatically Adjust Scale** off (part H, step 2) |
+| Parts of your model are black, but the picture is fine | The mesh has hidden colors on it. In Blender, delete everything in **Data > Color Attributes** and export again |
 | Your own head sticks out | The metadata is missing (part H, step 5) |
 | Your character has no head | You have a race whose model was not replaced |
 | Another mod shows up instead | Two mods replace the Toad Suit. Turn one off |
